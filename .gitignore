@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+appsettings.*.local.json
+.env
+backups/
+
+# dados financeiros pessoais — não versionar
+*.ofx
+*.ods
+*.xlsx
+*.pdf
+*.jpeg
+*.jpg

@@ -1,0 +1,19 @@
+# Somente código entra no contexto de build — nunca dados financeiros ou segredos.
+**/bin
+**/obj
+**/node_modules
+web/dist
+backups
+.env
+*.ofx
+*.qfx
+*.csv
+*.pdf
+*.ods
+*.xlsx
+*.jpeg
+*.jpg
+*.dump
+.git
+.vs
+.vscode

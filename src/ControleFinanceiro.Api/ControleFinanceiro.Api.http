@@ -1,0 +1,89 @@
+@api = http://localhost:8080
+# Cole aqui o accessToken retornado no login
+@token =
+
+### Login (se usuario.deveTrocarSenha = true, troque a senha antes de usar a API)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "voce@exemplo.com", "senha": "<senha>" }
+
+### Troca de senha (obrigatória no primeiro acesso) — devolve novos tokens
+POST {{api}}/api/auth/alterar-senha
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "senhaAtual": "<senha temporária>", "novaSenha": "<nova senha: 8+ caracteres, maiúscula, minúscula e número>" }
+
+### Importar extrato OFX (a conta Nubank é criada automaticamente a partir do arquivo)
+POST {{api}}/api/importacao
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="arquivo"; filename="NU_91728032_01OUT2026_31OUT2026.ofx"
+
+< ../../NU_91728032_01OUT2026_31OUT2026.ofx
+--b--
+
+### Classificar uma linha importada (substitui as tags)
+PUT {{api}}/api/importacao/linhas/{{linhaId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "categoria": "supermercado e feira", "classificacao": "Recorrente", "tags": ["alimentação"], "aplicarEmSemelhantes": true }
+
+### Financiamento Apto BH (dados da imagem — Caixa, contrato 878771205911-7)
+# Sistema Price inferido: parcela de R$ 914,97 da planilha bate com Price + encargos.
+POST {{api}}/api/financiamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Apto BH",
+  "instituicao": "Caixa Econômica Federal",
+  "numeroContrato": "878771205911-7",
+  "sistema": "Price",
+  "valorFinanciado": 139321.73,
+  "prazoContratadoMeses": 360,
+  "taxaJurosNominalAnual": 6.0,
+  "taxaJurosEfetivaAnual": 6.1677,
+  "saldoDevedor": 130079.27,
+  "prazoRestanteMeses": 275,
+  "dataReferenciaSaldo": "2026-11-24",
+  "valorParcelaAtual": 914.97,
+  "indiceCorrecao": "TR"
+}
+
+### Financiamento Apto Santa Paula (dados da imagem — Caixa, contrato 144442616150-8)
+# Sistema SAC inferido: parcela de R$ 2.560,00 da planilha bate com SAC + encargos.
+POST {{api}}/api/financiamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "descricao": "Apto Santa Paula",
+  "instituicao": "Caixa Econômica Federal",
+  "numeroContrato": "144442616150-8",
+  "sistema": "Sac",
+  "valorFinanciado": 226800.00,
+  "prazoContratadoMeses": 420,
+  "taxaJurosNominalAnual": 10.4724,
+  "taxaJurosEfetivaAnual": 10.9899,
+  "saldoDevedor": 225742.80,
+  "prazoRestanteMeses": 410,
+  "dataReferenciaSaldo": "2026-11-24",
+  "valorParcelaAtual": 2560.00,
+  "indiceCorrecao": "TR"
+}
+
+### Projeção de 10 anos (inflação em % a.a.) — apaga e recalcula as projeções futuras
+POST {{api}}/api/dashboard/projecao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "taxaInflacaoAnual": 4.5 }
+
+### Resumo do mês
+GET {{api}}/api/dashboard/resumo?ano=2026&mes=10
+Authorization: Bearer {{token}}
